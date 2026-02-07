@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casa do Rodolfo • Formulário Staff</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    html, body {
+      background-image: url("Adventure Time Tree House (Night).jpg");
+      background-size: cover;
+      background-position: center;
+      animation: bgFloat 60s ease-in-out infinite alternate;
+      image-rendering: auto;
+    }
+
+    body {
+      background-image: url("Adventure Time Tree House (Night).jpg");
+      background-size: cover;
+      background-position: center;
+      animation: bgFloat 45s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgFloat {
+      from { background-position: center top; }
+      to { background-position: center bottom; }
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(
+        rgba(0, 10, 30, 0.65),
+        rgba(0, 0, 0, 0.55)
+      );
+      backdrop-filter: blur(3px) saturate(120%);
+      z-index: 1;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+    }
+
+    .container {
+      position: relative;
+      z-index: 3;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 15px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 640px;
+      background: linear-gradient(
+        180deg,
+        rgba(15, 30, 60, 0.85),
+        rgba(10, 20, 40, 0.9)
+      );
+      border-radius: 24px;
+      padding: 35px;
+      box-shadow:
+        0 0 40px rgba(0, 180, 255, 0.35),
+        inset 0 0 25px rgba(255,255,255,0.05);
+      backdrop-filter: blur(10px) saturate(140%);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 2.5rem;
+      text-shadow: 0 0 15px rgba(0, 200, 255, 0.8);
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: normal;
+      opacity: 0.85;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 600;
+    }
+
+    input, textarea {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: none;
+      outline: none;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 25px;
+      padding: 14px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      color: #fff;
+      box-shadow: 0 0 25px rgba(0, 200, 255, 0.6);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 35px rgba(0, 220, 255, 0.9);
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <canvas id="stars"></canvas>
+
+  <div class="container">
+    <div class="card">
+      <h1>Casa do Rodolfo</h1>
+      <h2>Formulário para Staff do Discord 🌙✨</h2>
+
+      <form id="staffForm">
+        <label>Seu Discord (Nick + #)</label>
+        <input name="discord" type="text" placeholder="Ex: Rodolfo#0001" required />
+
+        <label>Idade</label>
+        <input name="idade" type="number" placeholder="Sua idade" required />
+
+        <label>Cargo desejado</label>
+        <input name="cargo" type="text" placeholder="Ex: Moderador / Suporte" required />
+
+        <label>Experiência como staff</label>
+        <textarea name="experiencia" placeholder="Conte sua experiência"></textarea>
+
+        <label>Como você lidaria com um membro tóxico?</label>
+        <textarea name="conflito" placeholder="Explique sua atitude"></textarea>
+
+        <label>Tempo disponível por dia</label>
+        <input name="tempo" type="text" placeholder="Ex: 2 a 4 horas" />
+
+        <button type="submit">Enviar candidatura</button>
+      </form>
+
+      <p id="status" style="margin-top:15px; text-align:center; font-size:0.9rem; opacity:0.8;"></p>
+
+      <p style="margin-top:20px; font-size:0.85rem; opacity:0.7; text-align:center;">
+        Ao enviar, você concorda em seguir as regras da Casa do Rodolfo.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('stars');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    const stars = Array.from({ length: 140 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.6 + 0.3,
+      o: Math.random(),
+    }));
+
+    const meteors = [];
+
+    function spawnMeteor() {
+      meteors.push({
+        x: Math.random() * canvas.width,
+        y: -40,
+        vx: Math.random() * 7 + 5,
+        vy: Math.random() * 7 + 5,
+        life: 0
+      });
+    }
+
+    setInterval(spawnMeteor, 3200);
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      stars.forEach(s => {
+        s.o += (Math.random() - 0.5) * 0.02;
+        s.o = Math.max(0.2, Math.min(1, s.o));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(190,220,255,${s.o})`;
+        ctx.fill();
+      });
+
+      meteors.forEach((m, i) => {
+        m.x += m.vx;
+        m.y += m.vy;
+        m.life++;
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(m.x - m.vx * 4, m.y - m.vy * 4);
+        ctx.strokeStyle = 'rgba(200,230,255,0.85)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        if (m.x > canvas.width || m.y > canvas.height || m.life > 60) {
+          meteors.splice(i, 1);
+        }
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  
+    const webhookURL = "https://discordapp.com/api/webhooks/1469576627565498574/FWTG66FyzUMHSMIHki76_o3IMKYmi5nxWSxSwWV4rmgnJzRqsj2eZyWnuNbztEPEIPhJ";
+
+    const form = document.getElementById('staffForm');
+    const status = document.getElementById('status');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const data = new FormData(form);
+
+      const payload = {
+        username: "Casa do Rodolfo",
+        avatar_url: "https://i.imgur.com/8Km9tLL.png",
+        embeds: [{
+          title: "🌌 Nova Candidatura • Staff",
+          description: "Uma nova pessoa quer fazer parte da equipe da **Casa do Rodolfo**.",
+          color: 5793266,
+          image: {
+            url: "https://cdn.discordapp.com/attachments/1431034617279938623/1469580116052017233/Adventure_Time_Tree_House_Night.jpg"
+          },
+          thumbnail: {
+            url: "https://cdn.discordapp.com/attachments/1431034617279938623/1469580116052017233/content.png"
+          },
+          fields: [
+            { name: "👤 Discord", value: `**${data.get('discord')}**`, inline: true },
+            { name: "🎂 Idade", value: `${data.get('idade')} anos`, inline: true },
+            { name: "🛡️ Cargo", value: data.get('cargo'), inline: true },
+            { name: "📌 Experiência", value: data.get('experiencia') || 'Não informado' },
+            { name: "⚔️ Resolução de Conflitos", value: data.get('conflito') || 'Não informado' },
+            { name: "⏰ Tempo Disponível", value: data.get('tempo') || 'Não informado' }
+          ],
+          footer: {
+            text: "Casa do Rodolfo • Sistema de Recrutamento",
+            icon_url: "https://cdn.discordapp.com/attachments/1431034617279938623/1469580116052017233/content.png"
+          },
+          timestamp: new Date()
+        }]
+      };
+
+      try {
+        await fetch(webhookURL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        status.textContent = "✅ Formulário enviado com sucesso!";
+        form.reset();
+      } catch (err) {
+        status.textContent = "❌ Erro ao enviar. Tente novamente.";
+      }
+    });
+
+  </script>
+</body>
+</html>
